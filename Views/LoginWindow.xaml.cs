@@ -53,12 +53,6 @@ public partial class LoginWindow : Window
 
             AppSession.CurrentUser = user;
 
-            MessageBox.Show(
-                $"Вітаємо, {user.Username}!",
-                "Успішний вхід",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-
             DashboardWindow dashboard = new DashboardWindow();
             dashboard.Show();
 
@@ -81,12 +75,6 @@ public partial class LoginWindow : Window
         try
         {
             await _authService.CreateDefaultUsersAsync();
-
-            MessageBox.Show(
-                "Облікові записи користувачів перевірено.",
-                "RestaurantApp",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
