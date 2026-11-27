@@ -22,6 +22,16 @@ public partial class AnalyticsWindow : Window
         Loaded += AnalyticsWindow_Loaded;
     }
 
+    private void LogoutButton_Click(object sender, RoutedEventArgs e)
+    {
+        AppSession.CurrentUser = null;
+
+        var loginWindow = new LoginWindow();
+        loginWindow.Show();
+
+        Close();
+    }
+
     // Формування звіту за обрану дату
     private async void DailySalesButton_Click(
         object sender,

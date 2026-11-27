@@ -38,6 +38,16 @@ public partial class SalesWindow : Window
         Loaded += SalesWindow_Loaded;
     }
 
+    private void LogoutButton_Click(object sender, RoutedEventArgs e)
+    {
+        AppSession.CurrentUser = null;
+
+        var loginWindow = new LoginWindow();
+        loginWindow.Show();
+
+        Close();
+    }
+
     private async void SalesWindow_Loaded(
         object sender,
         RoutedEventArgs e)

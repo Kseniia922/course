@@ -18,8 +18,16 @@ public partial class DashboardWindow : Window
 
         SetAccessByRole();
 
-        Loaded += DashboardWindow_Loaded;
+        Loaded += DashboardWindow_Loaded;  
     }
+
+    private void LogoutButton_Click(object sender, RoutedEventArgs e)
+        {
+            AppSession.CurrentUser = null;
+            var loginWindow = new LoginWindow();
+            loginWindow.Show();
+            Close();
+        }
 
     private void SetAccessByRole()
     {

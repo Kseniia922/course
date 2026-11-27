@@ -178,6 +178,11 @@
 
                 </StackPanel>
 
+                <Button Grid.Row="2"
+                        Content="⏻    Вийти з системи"
+                        Style="{StaticResource NavButtonStyle}"
+                        Margin="8,4,8,12"
+                        Click="LogoutButton_Click"/>
             </Grid>
         </Border>
 
