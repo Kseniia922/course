@@ -363,20 +363,21 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void DeleteButton_Click(
+    private async void ArchiveButton_Click(
         object sender,
         RoutedEventArgs e)
     {
         if (!IsDirector())
-            {
-                return;
-            }
+        {
+            return;
+        }
+
         try
         {
             if (EmployeesGrid.SelectedItem is not Employee selectedEmployee)
             {
                 MessageBox.Show(
-                    "Оберіть працівника для видалення.",
+                    "Оберіть працівника для архівації.",
                     "Помилка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -385,9 +386,9 @@ public partial class MainWindow : Window
             }
 
             var result = MessageBox.Show(
-                $"Ви дійсно хочете видалити працівника:\n\n" +
+                $"Ви дійсно хочете перемістити працівника до архіву:\n\n" +
                 $"{selectedEmployee.EmployeeFullname}?",
-                "Підтвердження видалення",
+                "Підтвердження архівації",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -396,19 +397,17 @@ public partial class MainWindow : Window
                 return;
             }
 
-            await _employeeService.DeleteEmployeeAsync(
+            await _employeeService.ArchiveEmployeeAsync(
                 selectedEmployee.EmployeeId);
 
             MessageBox.Show(
-                "Працівника успішно видалено!",
+                "Працівника переміщено до архіву!",
                 "Готово",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
-            var employees =
+            EmployeesGrid.ItemsSource =
                 await _employeeService.GetEmployeesAsync();
-
-            EmployeesGrid.ItemsSource = employees;
 
             FullnameTextBox.Clear();
             PhoneTextBox.Clear();
@@ -420,7 +419,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Помилка видалення працівника:\n\n{ex.Message}",
+                $"Помилка архівації працівника:\n\n{ex.Message}",
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -481,5 +480,18 @@ public partial class MainWindow : Window
         var window = new AnalyticsWindow();
         window.Show();
         Close();
+    }
+
+    private async void OpenArchiveButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var archiveWindow = new ArchiveEmployeesWindow();
+
+        archiveWindow.ShowDialog();
+
+        // Оновлюємо список після закриття архіву
+        EmployeesGrid.ItemsSource =
+            await _employeeService.GetEmployeesAsync();
     }
 }

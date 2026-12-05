@@ -311,10 +311,15 @@
                                 Click="UpdateButton_Click"/>
 
                         <Button x:Name="DeleteButton"
-                                Content="▤  Видалити"
+                                Content="▤  Архівувати"
                                 Background="#385675"
                                 Style="{StaticResource ActionButtonStyle}"
-                                Click="DeleteButton_Click"/>
+                                Click="ArchiveButton_Click"/>
+
+                        <Button x:Name="OpenArchiveButton"
+                                Content="Архів"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Click="OpenArchiveButton_Click"/>
                     </StackPanel>
                 </Grid>
             </Border>
