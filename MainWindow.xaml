@@ -310,7 +310,7 @@
                                 Style="{StaticResource ActionButtonStyle}"
                                 Click="UpdateButton_Click"/>
 
-                        <Button x:Name="DeleteButton"
+                        <Button x:Name="ArchiveButton"
                                 Content="▤  Архівувати"
                                 Background="#385675"
                                 Style="{StaticResource ActionButtonStyle}"

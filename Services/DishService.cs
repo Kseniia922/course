@@ -22,6 +22,7 @@ public class DishService
             FROM dish d
             JOIN category c
                 ON d.category_id = c.category_id
+            WHERE d.is_archived = 0
             ORDER BY d.category_id;
             """;
 
@@ -175,6 +176,95 @@ public class DishService
         command.Parameters.AddWithValue(
             "@dishId",
             dishId);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
+
+    public async Task ArchiveDishAsync(int dishId)
+    {
+        const string sql = """
+            UPDATE dish
+            SET is_archived = 1
+            WHERE dish_id = @dishId;
+            """;
+
+        using var connection = Database.GetConnection();
+        await connection.OpenAsync();
+
+        using var command = new MySqlCommand(sql, connection);
+
+        command.Parameters.AddWithValue("@dishId", dishId);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
+
+    public async Task<List<Dish>> GetArchivedDishesAsync()
+    {
+        var dishes = new List<Dish>();
+
+        const string sql = """
+            SELECT
+                d.dish_id,
+                d.dish_name,
+                d.category_id,
+                c.category_name,
+                d.weight,
+                d.price,
+                d.description
+            FROM dish d
+            JOIN category c
+                ON d.category_id = c.category_id
+            WHERE d.is_archived = 1
+            ORDER BY d.category_id;
+            """;
+
+        using var connection = Database.GetConnection();
+        await connection.OpenAsync();
+
+        using var command = new MySqlCommand(sql, connection);
+        using var reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            var dish = new Dish
+            {
+                DishId = Convert.ToInt32(reader["dish_id"]),
+                DishName = reader.GetString(reader.GetOrdinal("dish_name")),
+                CategoryId = Convert.ToInt32(reader["category_id"]),
+                CategoryName = reader.GetString(reader.GetOrdinal("category_name")),
+                Weight = reader.GetString(reader.GetOrdinal("weight")),
+                Price = reader.IsDBNull(reader.GetOrdinal("price"))
+                    ? null
+                    : reader.GetDecimal("price"),
+                Description = reader.IsDBNull(reader.GetOrdinal("description"))
+                    ? null
+                    : reader.GetString("description")
+            };
+
+            dishes.Add(dish);
+        }
+
+        return dishes;
+    }
+
+
+    public async Task RestoreDishAsync(int dishId)
+    {
+        const string sql = """
+            UPDATE dish
+            SET is_archived = 0
+            WHERE dish_id = @dishId
+            AND is_archived = 1;
+            """;
+
+        using var connection = Database.GetConnection();
+        await connection.OpenAsync();
+
+        using var command = new MySqlCommand(sql, connection);
+
+        command.Parameters.AddWithValue("@dishId", dishId);
 
         await command.ExecuteNonQueryAsync();
     }

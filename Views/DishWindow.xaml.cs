@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using RestaurantApp.Models;
 using RestaurantApp.Services;
+using RestaurantApp.Views;
 
 namespace RestaurantApp.Views;
 
@@ -343,13 +344,14 @@ public partial class DishWindow : Window
         }
     }
 
-    private async void DeleteButton_Click(
+    
+    private async void ArchiveButton_Click(
         object sender,
         RoutedEventArgs e)
     {
         if (!CanEditDishes())
         {
-            return; 
+            return;
         }
 
         try
@@ -357,7 +359,7 @@ public partial class DishWindow : Window
             if (DishesGrid.SelectedItem is not Dish selectedDish)
             {
                 MessageBox.Show(
-                    "Оберіть страву для видалення.",
+                    "Оберіть страву для архівації.",
                     "Помилка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -366,9 +368,8 @@ public partial class DishWindow : Window
             }
 
             var result = MessageBox.Show(
-                $"Ви дійсно хочете видалити страву:\n\n" +
-                $"{selectedDish.DishName}?",
-                "Підтвердження видалення",
+                $"Перемістити страву до архіву:\n\n{selectedDish.DishName}?",
+                "Підтвердження архівації",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -377,12 +378,11 @@ public partial class DishWindow : Window
                 return;
             }
 
-            await _dishService.DeleteDishAsync(
-                selectedDish.DishId);
+            await _dishService.ArchiveDishAsync(selectedDish.DishId);
 
             MessageBox.Show(
-                "Страву успішно видалено.",
-                "Успіх",
+                "Страву переміщено до архіву!",
+                "Готово",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
@@ -393,7 +393,7 @@ public partial class DishWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Не вдалося видалити страву:\n\n{ex.Message}",
+                $"Помилка архівації страви:\n\n{ex.Message}",
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -465,5 +465,17 @@ public partial class DishWindow : Window
         var window = new AnalyticsWindow();
         window.Show();
         Close();
+    }
+
+    private async void OpenArchiveButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var archiveWindow = new ArchiveDishesWindow();
+
+        archiveWindow.ShowDialog();
+
+        // Оновлюємо список після закриття архіву
+        await LoadDishesAsync();
     }
 }

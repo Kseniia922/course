@@ -39,3 +39,5 @@ D:\Coursework\RestaurantApp\obj\Debug\net10.0-windows\RestaurantApp.genruntimeco
 D:\Coursework\RestaurantApp\obj\Debug\net10.0-windows\ref\RestaurantApp.dll
 D:\Coursework\RestaurantApp\obj\Debug\net10.0-windows\Views\ArchiveEmployeesWindow.baml
 D:\Coursework\RestaurantApp\obj\Debug\net10.0-windows\Views\ArchiveEmployeesWindow.g.cs
+D:\Coursework\RestaurantApp\obj\Debug\net10.0-windows\Views\ArchiveDishesWindow.baml
+D:\Coursework\RestaurantApp\obj\Debug\net10.0-windows\Views\ArchiveDishesWindow.g.cs
