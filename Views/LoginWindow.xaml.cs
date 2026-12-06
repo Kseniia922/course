@@ -3,6 +3,7 @@ using System.Windows;
 using RestaurantApp.Services;
 using RestaurantApp.Models;
 using RestaurantApp.Views;
+using System.Windows.Input;
 
 namespace RestaurantApp.Views;
 
@@ -72,6 +73,7 @@ public partial class LoginWindow : Window
         object sender,
         RoutedEventArgs e)
     {
+        UsernameTextBox.Focus();
         try
         {
             await _authService.CreateDefaultUsersAsync();
@@ -83,6 +85,29 @@ public partial class LoginWindow : Window
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
+        }
+    }
+
+    private void UsernameTextBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Down || e.Key == Key.Enter)
+        {
+            PasswordInput.Focus();
+            e.Handled = true;
+        }
+    }
+
+    private void PasswordInput_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Up)
+        {
+            UsernameTextBox.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            LoginButton_Click(LoginButton, new RoutedEventArgs());
         }
     }
 }

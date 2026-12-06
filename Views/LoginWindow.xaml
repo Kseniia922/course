@@ -1,4 +1,3 @@
-
 <Window x:Class="RestaurantApp.Views.LoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -53,7 +52,8 @@
                      Height="38"
                      FontSize="15"
                      Padding="10,7"
-                     Margin="0,0,0,15"/>
+                     Margin="0,0,0,15"
+                     PreviewKeyDown="UsernameTextBox_PreviewKeyDown"/>
 
             <TextBlock Text="Пароль"
                        FontSize="14"
@@ -64,9 +64,11 @@
                          Height="38"
                          FontSize="15"
                          Padding="10,7"
-                         Margin="0,0,0,25"/>
+                         Margin="0,0,0,25"
+                         PreviewKeyDown="PasswordInput_PreviewKeyDown"/>
 
-            <Button Content="Увійти"
+            <Button x:Name="LoginButton"
+                    Content="Увійти"
                     Height="43"
                     Background="#1769AA"
                     Foreground="White"
