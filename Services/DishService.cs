@@ -165,7 +165,7 @@ public class DishService
     {
         const string sql = """
             DELETE FROM dish
-            WHERE dish_id = @dishId;
+            WHERE dish_id = @dishId AND is_archived = 1;
             """;
 
         using var connection = Database.GetConnection();

@@ -268,7 +268,7 @@ public partial class SalesWindow : Window
     }
 
 
-    private async void DeleteButton_Click(
+    private async void ArchiveButton_Click(
         object sender,
         RoutedEventArgs e)
     {
@@ -277,7 +277,7 @@ public partial class SalesWindow : Window
             if (SalesGrid.SelectedItem is not Expense selectedExpense)
             {
                 MessageBox.Show(
-                    "Оберіть запис для видалення.",
+                    "Оберіть запис про продаж для архівування.",
                     "Помилка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -286,36 +286,33 @@ public partial class SalesWindow : Window
             }
 
             var result = MessageBox.Show(
-                $"Ви дійсно хочете видалити цей запис про продаж?\n\n" +
+                $"Ви дійсно хочете перемістити запис до архіву?\n\n" +
                 $"Страва: {selectedExpense.DishName}\n" +
-                $"Заготовки: {selectedExpense.Blanks}\n" +
+                $"Дата: {selectedExpense.DateExpense:dd.MM.yyyy}\n" +
                 $"Продані порції: {selectedExpense.PortionsSold}",
-                "Підтвердження видалення",
+                "Підтвердження архівування",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
             if (result != MessageBoxResult.Yes)
-            {
                 return;
-            }
 
-            await _expenseService.DeleteExpenseAsync(
+            await _expenseService.ArchiveExpenseAsync(
                 selectedExpense.ExpenseId);
 
             MessageBox.Show(
-                "Запис про продаж успішно видалено.",
+                "Запис про продаж успішно переміщено до архіву.",
                 "Успіх",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
             await LoadSalesAsync();
-
             ClearSaleForm();
         }
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Не вдалося видалити запис:\n\n{ex.Message}",
+                $"Не вдалося архівувати запис:\n\n{ex.Message}",
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -378,5 +375,15 @@ public partial class SalesWindow : Window
         var window = new AnalyticsWindow();
         window.Show();
         Close();
+    }
+
+    private async void OpenArchiveButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var archiveWindow = new ArchiveSalesWindow();
+        archiveWindow.ShowDialog();
+
+        await LoadSalesAsync();
     }
 }

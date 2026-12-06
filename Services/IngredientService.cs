@@ -129,7 +129,7 @@ public class IngredientService
     {
         const string sql = """
             DELETE FROM ingredient
-            WHERE ingredient_id = @id;
+            WHERE ingredient_id = @id AND is_archived = 1;
             """;
 
         using var connection = Database.GetConnection();
@@ -207,7 +207,6 @@ public class IngredientService
 
         return ingredients;
     }
-
 
     public async Task RestoreIngredientAsync(int ingredientId)
     {

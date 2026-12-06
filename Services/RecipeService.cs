@@ -163,7 +163,7 @@ public class RecipeService
     {
         const string sql = """
             DELETE FROM recipe
-            WHERE recipe_id = @recipeId;
+            WHERE recipe_id = @recipeId AND is_archived = 1;
             """;
 
         using var connection = Database.GetConnection();

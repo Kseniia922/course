@@ -271,8 +271,7 @@ public class EmployeeService
 
         string query = @"
             DELETE FROM employee
-            WHERE employee_id = @employeeId
-            AND is_archived = 1";
+            WHERE employee_id = @employeeId AND is_archived = 1";
 
         await using var command = new MySqlCommand(query, connection);
         command.Parameters.AddWithValue("@employeeId", employeeId);
