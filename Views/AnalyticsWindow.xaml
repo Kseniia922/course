@@ -239,41 +239,143 @@
                             BorderThickness="0"
                             FontSize="14">
 
+                    
                     <TabItem x:Name="PopularDishesTab" Header="Популярні страви">
                         <Grid Margin="5,15,5,5">
                             <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
                             <TextBlock Text="Рейтинг страв у кожній категорії"
-                                       FontSize="17"
-                                       FontWeight="SemiBold"
-                                       Foreground="#173454"
-                                       Margin="0,0,0,12"/>
+                                    FontSize="17"
+                                    FontWeight="SemiBold"
+                                    Foreground="#173454"
+                                    Margin="0,0,0,10"/>
+
+                            <StackPanel Grid.Row="1"
+                                        Orientation="Horizontal"
+                                        Margin="0,0,0,12"
+                                        VerticalAlignment="Center">
+
+                                <TextBlock Text="Період:"
+                                        VerticalAlignment="Center"
+                                        FontWeight="SemiBold"
+                                        Foreground="#173454"/>
+
+                                <ComboBox x:Name="PopularPeriodComboBox"
+                                        SelectionChanged="PopularPeriodComboBox_SelectionChanged"
+                                        Width="130"
+                                        SelectedIndex="0"
+                                        Margin="8,5">
+                                    <ComboBoxItem Content="За місяць"/>
+                                    <ComboBoxItem Content="За рік"/>
+                                </ComboBox>
+
+                                <TextBlock Text="Рік:"
+                                        VerticalAlignment="Center"
+                                        Margin="10,0,0,0"
+                                        Foreground="#173454"/>
+
+                                <ComboBox x:Name="PopularYearComboBox"
+                                        Width="100"/>
+
+                                <TextBlock x:Name="PopularMonthLabel"
+                                        Text="Місяць:"
+                                        VerticalAlignment="Center"
+                                        Margin="10,0,0,0"
+                                        Foreground="#173454"/>
+
+                                <ComboBox x:Name="PopularMonthComboBox"
+                                        Width="130"/>
+
+                                <Button Content="Показати"
+                                        Height="38"
+                                        Padding="15,0"
+                                        Margin="10,0,0,0"
+                                        Background="#1769AA"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="PopularDishesButton_Click"/>
+                            </StackPanel>
 
                             <DataGrid x:Name="PopularDishesGrid"
-                                      Grid.Row="1"
-                                      Style="{StaticResource ReportGridStyle}"/>
+                                    Grid.Row="2"
+                                    Style="{StaticResource ReportGridStyle}"/>
                         </Grid>
                     </TabItem>
 
-                    <TabItem x:Name="MonthlySalesTab" Header="Продажі за місяцями">
+                    
+                    <TabItem x:Name="MonthlySalesTab" Header="Загальні продажі">
                         <Grid Margin="5,15,5,5">
                             <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="Кількість проданих порцій та загальна сума"
-                                       FontSize="17"
-                                       FontWeight="SemiBold"
-                                       Foreground="#173454"
-                                       Margin="0,0,0,12"/>
+                            <TextBlock Text="Загальна кількість проданих порцій та сума продажів"
+                                    FontSize="17"
+                                    FontWeight="SemiBold"
+                                    Foreground="#173454"
+                                    Margin="0,0,0,10"/>
+
+                            <StackPanel Grid.Row="1"
+                                        Orientation="Horizontal"
+                                        Margin="0,0,0,12"
+                                        VerticalAlignment="Center">
+
+                                <TextBlock Text="Період:"
+                                        VerticalAlignment="Center"
+                                        FontWeight="SemiBold"
+                                        Foreground="#173454"/>
+
+                                <ComboBox x:Name="MonthlyPeriodComboBox"
+                                        Width="130"
+                                        SelectedIndex="0"
+                                        Margin="8,5"
+                                        SelectionChanged="MonthlyPeriodComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="За місяць"/>
+                                    <ComboBoxItem Content="За рік"/>
+                                </ComboBox>
+
+                                <TextBlock Text="Рік:"
+                                        VerticalAlignment="Center"
+                                        Margin="10,0,0,0"
+                                        Foreground="#173454"/>
+
+                                <ComboBox x:Name="MonthlyYearComboBox"
+                                        Width="100"/>
+
+                                <TextBlock x:Name="MonthlyMonthLabel"
+                                        Text="Місяць:"
+                                        VerticalAlignment="Center"
+                                        Margin="10,0,0,0"
+                                        Foreground="#173454"/>
+
+                                <ComboBox x:Name="MonthlyMonthComboBox"
+                                        Width="130"/>
+
+                                <Button Content="Показати"
+                                        Height="38"
+                                        Padding="15,0"
+                                        Margin="10,0,0,0"
+                                        Background="#1769AA"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="MonthlySalesButton_Click"/>
+                            </StackPanel>
 
                             <DataGrid x:Name="MonthlySalesGrid"
-                                      Grid.Row="1"
-                                      Style="{StaticResource ReportGridStyle}"/>
+                                    Grid.Row="2"
+                                    Style="{StaticResource ReportGridStyle}"
+                                    SelectionMode="Extended"
+                                    SelectionUnit="FullRow"/>
                         </Grid>
                     </TabItem>
 

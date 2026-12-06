@@ -3,6 +3,7 @@ using System.Windows;
 using RestaurantApp.Services;
 using RestaurantApp.Models;
 using System.Data;
+using System.Windows.Controls;
 
 namespace RestaurantApp.Views;
 
@@ -19,8 +20,49 @@ public partial class AnalyticsWindow : Window
         _categoryService = new CategoryService();
         // Дата за замовченням
         DailySalesDatePicker.SelectedDate = DateTime.Today;
+        InitializeReportFilters();
 
         Loaded += AnalyticsWindow_Loaded;
+    }
+
+    // Перемикання вибору місяця та року
+    private void MonthlyPeriodComboBox_SelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
+    {
+        if (!IsInitialized)
+            return;
+
+        bool isMonthSelected =
+            MonthlyPeriodComboBox.SelectedIndex == 0;
+
+        MonthlyMonthLabel.Visibility = isMonthSelected
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        MonthlyMonthComboBox.Visibility = isMonthSelected
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+
+    private void PopularPeriodComboBox_SelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
+    {
+        if (!IsInitialized)
+            return;
+
+        bool isMonthSelected =
+            PopularPeriodComboBox.SelectedIndex == 0;
+
+        PopularMonthLabel.Visibility = isMonthSelected
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        PopularMonthComboBox.Visibility = isMonthSelected
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private void LogoutButton_Click(object sender, RoutedEventArgs e)
@@ -69,6 +111,52 @@ public partial class AnalyticsWindow : Window
                 MessageBoxImage.Error);
         }
     }
+
+
+    // Заповнення списків років та місяців
+    
+    private void InitializeReportFilters()
+    {
+        int currentYear = DateTime.Today.Year;
+
+        for (int year = currentYear; year >= currentYear - 5; year--)
+        {
+            PopularYearComboBox.Items.Add(year);
+            MonthlyYearComboBox.Items.Add(year);
+        }
+
+        PopularYearComboBox.SelectedItem = currentYear;
+        MonthlyYearComboBox.SelectedItem = currentYear;
+
+        string[] months =
+        {
+            "Січень", "Лютий", "Березень",
+            "Квітень", "Травень", "Червень",
+            "Липень", "Серпень", "Вересень",
+            "Жовтень", "Листопад", "Грудень"
+        };
+
+        for (int i = 0; i < months.Length; i++)
+        {
+            PopularMonthComboBox.Items.Add(
+                new ComboBoxItem
+                {
+                    Content = months[i],
+                    Tag = i + 1
+                });
+
+            MonthlyMonthComboBox.Items.Add(
+                new ComboBoxItem
+                {
+                    Content = months[i],
+                    Tag = i + 1
+                });
+        }
+
+        PopularMonthComboBox.SelectedIndex = DateTime.Today.Month - 1;
+        MonthlyMonthComboBox.SelectedIndex = DateTime.Today.Month - 1;
+    }
+
 
     // Основні таблиці аналітики
     private async void AnalyticsWindow_Loaded(
@@ -121,16 +209,130 @@ public partial class AnalyticsWindow : Window
             if (user.Role == "Director")
             {
                 PopularDishesGrid.ItemsSource =
-                    (await _analyticsService.GetPopularDishesAsync()).DefaultView;
+                    (await _analyticsService.GetPopularDishesAsync(
+                        (int)PopularYearComboBox.SelectedItem,
+                        DateTime.Today.Month)).DefaultView;
 
+                
                 MonthlySalesGrid.ItemsSource =
-                    (await _analyticsService.GetMonthlySalesAsync()).DefaultView;
+                    (await _analyticsService.GetTotalSalesAsync(
+                        (int)MonthlyYearComboBox.SelectedItem,
+                        DateTime.Today.Month)).DefaultView;
             }
         }
         catch (Exception ex)
         {
             MessageBox.Show(
                 $"Помилка завантаження аналітики:\n\n{ex.Message}",
+                "Помилка",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
+
+    // Формування звіту про популярні страви
+    private async void PopularDishesButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        if (PopularYearComboBox.SelectedItem == null)
+        {
+            MessageBox.Show("Оберіть рік.");
+            return;
+        }
+
+        int year = (int)PopularYearComboBox.SelectedItem;
+
+        int? month = null;
+
+        if (PopularPeriodComboBox.SelectedIndex == 0)
+        {
+            if (PopularMonthComboBox.SelectedItem is not ComboBoxItem selectedMonth)
+            {
+                MessageBox.Show("Оберіть місяць.");
+                return;
+            }
+
+            month = (int)selectedMonth.Tag;
+        }
+
+        try
+        {
+            var report = await _analyticsService.GetPopularDishesAsync(
+                year,
+                month);
+
+            PopularDishesGrid.ItemsSource = report.DefaultView;
+
+            if (report.Rows.Count == 0)
+            {
+                MessageBox.Show(
+                    "За обраний період даних не знайдено.",
+                    "Інформація",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Помилка формування звіту:\n\n{ex.Message}",
+                "Помилка",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
+
+    // Формування звіту про продажі за місяцями
+    
+    private async void MonthlySalesButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        if (MonthlyYearComboBox.SelectedItem == null)
+        {
+            MessageBox.Show("Оберіть рік.");
+            return;
+        }
+
+        int year = (int)MonthlyYearComboBox.SelectedItem;
+
+        int? month = null;
+
+        if (MonthlyPeriodComboBox.SelectedIndex == 0)
+        {
+            if (MonthlyMonthComboBox.SelectedItem is not ComboBoxItem selectedMonth)
+            {
+                MessageBox.Show("Оберіть місяць.");
+                return;
+            }
+
+            month = (int)selectedMonth.Tag;
+        }
+
+        try
+        {
+            var report = await _analyticsService.GetTotalSalesAsync(
+                year,
+                month);
+
+            MonthlySalesGrid.ItemsSource = report.DefaultView;
+
+            if (report.Rows.Count == 0)
+            {
+                MessageBox.Show(
+                    "За обраний період продажів не знайдено.",
+                    "Інформація",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Помилка формування звіту:\n\n{ex.Message}",
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -264,15 +466,60 @@ public partial class AnalyticsWindow : Window
                 reportTitle = "Популярні страви";
                 reportPeriod = "Звіт про популярність страв ресторану";
 
-                reportData = await _analyticsService.GetPopularDishesAsync();
+                int year = (int)PopularYearComboBox.SelectedItem;
+
+                int? month = PopularPeriodComboBox.SelectedIndex == 0
+                    ? (int)((ComboBoxItem)PopularMonthComboBox.SelectedItem).Tag
+                    : null;
+
+                reportTitle = "Популярні страви";
+
+                reportPeriod = month.HasValue
+                    ? $"Період: {month:00}.{year}"
+                    : $"Період: {year}";
+
+                reportData = await _analyticsService.GetPopularDishesAsync(
+                    year,
+                    month);
             }
+        
+            
             else if (AnalyticsTabControl.SelectedItem == MonthlySalesTab)
             {
-                reportTitle = "Продажі за місяць";
-                reportPeriod = "Звіт про місячні продажі ресторану";
+                int year = (int)MonthlyYearComboBox.SelectedItem;
 
-                reportData = await _analyticsService.GetMonthlySalesAsync();
+                int? month = MonthlyPeriodComboBox.SelectedIndex == 0
+                    ? (int)((ComboBoxItem)MonthlyMonthComboBox.SelectedItem).Tag
+                    : null;
+
+                reportTitle = "Загальні продажі";
+
+                reportPeriod = month.HasValue
+                    ? $"Період: {month:00}.{year}"
+                    : $"Період: {year}";
+
+                var allSales = await _analyticsService.GetTotalSalesAsync(
+                    year,
+                    month);
+
+                // Якщо вибрані рядки, друкуємо тільки їх
+                if (MonthlySalesGrid.SelectedItems.Count > 0)
+                {
+                    reportData = allSales.Clone();
+
+                    foreach (DataRowView selectedRow in MonthlySalesGrid.SelectedItems)
+                    {
+                        reportData.ImportRow(selectedRow.Row);
+                    }
+
+                    reportPeriod += " (вибрані рядки)";
+                }
+                else
+                {
+                    reportData = allSales;
+                }
             }
+
             else if (AnalyticsTabControl.SelectedItem == DailySalesTab)
             {
                 DateTime selectedDate =

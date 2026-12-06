@@ -7,8 +7,10 @@ namespace RestaurantApp.Services;
 
 public class AnalyticsService
 {
-    // Популярні страви за категоріями
-    public async Task<DataTable> GetPopularDishesAsync()
+    // Популярні страви за обраний рік та місяць
+    public async Task<DataTable> GetPopularDishesAsync(
+        int year,
+        int? month)
     {
         const string sql = """
             SELECT
@@ -22,41 +24,54 @@ public class AnalyticsService
             FROM expense e
             JOIN dish d ON e.dish_id = d.dish_id
             JOIN category c ON d.category_id = c.category_id
+            WHERE YEAR(e.date_expense) = @year
+              AND (@month IS NULL OR MONTH(e.date_expense) = @month)
             GROUP BY c.category_name, d.dish_id, d.dish_name
-            ORDER BY 'Рейтинг' ASC;
+            ORDER BY c.category_name, `Рейтинг`;
             """;
 
-        return await GetTableAsync(sql);
+        return await GetTableAsync(
+            sql,
+            new MySqlParameter("@year", year),
+            new MySqlParameter("@month", MySqlDbType.Int32)
+            {
+                Value = month.HasValue ? month.Value : DBNull.Value
+            });
     }
 
-    // Продажі за місяцями
-    public async Task<DataTable> GetMonthlySalesAsync()
+
+    // Загальні продажі за обраний рік та місяць
+    public async Task<DataTable> GetTotalSalesAsync(
+        int year,
+        int? month)
     {
         const string sql = """
             SELECT
                 d.dish_name AS 'Назва страви',
                 c.category_name AS 'Категорія',
-                DATE_FORMAT(e.date_expense, '%m %Y') AS 'Місяць',
-                SUM(e.portions_sold) AS 'Кількість порцій',
+                SUM(e.portions_sold) AS 'Продано порцій',
+                d.price AS 'Ціна за одиницю',
                 SUM(e.portions_sold * d.price) AS 'Загальна сума'
             FROM expense e
             JOIN dish d ON e.dish_id = d.dish_id
             JOIN category c ON d.category_id = c.category_id
+            WHERE YEAR(e.date_expense) = @year
+            AND (@month IS NULL OR MONTH(e.date_expense) = @month)
             GROUP BY
                 d.dish_id,
                 d.dish_name,
-                c.category_id,
                 c.category_name,
-                YEAR(e.date_expense),
-                MONTH(e.date_expense),
-                DATE_FORMAT(e.date_expense, '%m %Y')
-            ORDER BY
-                YEAR(e.date_expense),
-                MONTH(e.date_expense),
-                d.dish_name;
+                d.price
+            ORDER BY c.category_name, d.dish_name;
             """;
 
-        return await GetTableAsync(sql);
+        return await GetTableAsync(
+            sql,
+            new MySqlParameter("@year", year),
+            new MySqlParameter("@month", MySqlDbType.Int32)
+            {
+                Value = month.HasValue ? month.Value : DBNull.Value
+            });
     }
 
 
@@ -101,9 +116,10 @@ public class AnalyticsService
         return table;
     }
 
-
     // Отримання результату SQL-запиту у вигляді таблиці
-    private async Task<DataTable> GetTableAsync(string sql)
+    private async Task<DataTable> GetTableAsync(
+        string sql,
+        params MySqlParameter[] parameters)
     {
         var table = new DataTable();
 
@@ -111,6 +127,12 @@ public class AnalyticsService
         await connection.OpenAsync();
 
         using var command = new MySqlCommand(sql, connection);
+
+        if (parameters.Length > 0)
+        {
+            command.Parameters.AddRange(parameters);
+        }
+
         using var reader = await command.ExecuteReaderAsync();
 
         table.Load(reader);
