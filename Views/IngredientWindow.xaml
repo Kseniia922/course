@@ -301,7 +301,7 @@
                                 Click="UpdateButton_Click"/>
 
                         <Button x:Name="ArchiveButton"
-                                Content="▤  В архів"
+                                Content="▤  Архівувати"
                                 Background="#385675"
                                 Style="{StaticResource ActionButtonStyle}"
                                 Click="ArchiveButton_Click"/>
