@@ -29,34 +29,6 @@ public class AnalyticsService
         return await GetTableAsync(sql);
     }
 
-    // Середня кількість проданих порцій на місяць
-    public async Task<DataTable> GetAverageSalesAsync()
-    {
-        const string sql = """
-            SELECT
-                d.dish_name AS 'Страва',
-                c.category_name AS 'Категорія',
-                SUM(e.portions_sold) AS 'Усього порцій',
-                ROUND(
-                    SUM(e.portions_sold) /
-                    (
-                        TIMESTAMPDIFF(
-                            MONTH,
-                            (SELECT MIN(date_expense) FROM expense),
-                            (SELECT MAX(date_expense) FROM expense)
-                        ) + 1
-                    ),
-                    2
-                ) AS 'У середньому за місяць'
-            FROM expense e
-            JOIN dish d ON e.dish_id = d.dish_id
-            JOIN category c ON d.category_id = c.category_id
-            GROUP BY d.dish_id, d.dish_name, c.category_name;
-            """;
-
-        return await GetTableAsync(sql);
-    }
-
     // Продажі за місяцями
     public async Task<DataTable> GetMonthlySalesAsync()
     {

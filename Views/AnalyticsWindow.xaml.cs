@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using RestaurantApp.Services;
 using RestaurantApp.Models;
+using System.Data;
 
 namespace RestaurantApp.Views;
 
@@ -96,10 +97,10 @@ public partial class AnalyticsWindow : Window
         if (user.Role == "Admin")
         {
             PopularDishesTab.Visibility = Visibility.Collapsed;
-            AverageSalesTab.Visibility = Visibility.Collapsed;
             MonthlySalesTab.Visibility = Visibility.Collapsed;
             DailySalesTab.Visibility = Visibility.Collapsed;
             SalesNavButton.Visibility = Visibility.Collapsed;
+            PrintReportButton.Visibility = Visibility.Collapsed;
 
             AnalyticsTabControl.SelectedItem = PriceChangeTab;
 
@@ -121,9 +122,6 @@ public partial class AnalyticsWindow : Window
             {
                 PopularDishesGrid.ItemsSource =
                     (await _analyticsService.GetPopularDishesAsync()).DefaultView;
-
-                AverageSalesGrid.ItemsSource =
-                    (await _analyticsService.GetAverageSalesAsync()).DefaultView;
 
                 MonthlySalesGrid.ItemsSource =
                     (await _analyticsService.GetMonthlySalesAsync()).DefaultView;
@@ -250,5 +248,77 @@ public partial class AnalyticsWindow : Window
     private void AnalyticsButton_Click(object sender, RoutedEventArgs e)
     {
         // Раздел уже открыт.
+    }
+
+    
+    private async void PrintReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            DataTable reportData;
+            string reportTitle;
+            string reportPeriod;
+
+            if (AnalyticsTabControl.SelectedItem == PopularDishesTab)
+            {
+                reportTitle = "Популярні страви";
+                reportPeriod = "Звіт про популярність страв ресторану";
+
+                reportData = await _analyticsService.GetPopularDishesAsync();
+            }
+            else if (AnalyticsTabControl.SelectedItem == MonthlySalesTab)
+            {
+                reportTitle = "Продажі за місяць";
+                reportPeriod = "Звіт про місячні продажі ресторану";
+
+                reportData = await _analyticsService.GetMonthlySalesAsync();
+            }
+            else if (AnalyticsTabControl.SelectedItem == DailySalesTab)
+            {
+                DateTime selectedDate =
+                    DailySalesDatePicker.SelectedDate ?? DateTime.Today;
+
+                reportTitle = "Продажі за день";
+                reportPeriod = $"Дата звіту: {selectedDate:dd.MM.yyyy}";
+
+                reportData = await _analyticsService.GetDailySalesAsync(selectedDate);
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Для цієї вкладки формування звіту недоступне.",
+                    "Друк звіту",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            if (reportData.Rows.Count == 0)
+            {
+                MessageBox.Show(
+                    "Немає даних для формування звіту.",
+                    "Друк звіту",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            var printWindow = new PrintReportWindow(
+                reportTitle,
+                reportPeriod,
+                reportData);
+
+            printWindow.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Не вдалося сформувати звіт:\n\n{ex.Message}",
+                "Помилка",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
     }
 }

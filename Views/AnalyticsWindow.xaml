@@ -201,6 +201,16 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
+                <Button x:Name="PrintReportButton"
+                        Grid.Column="1"
+                        Content="▤  Друк звіту"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Height="42"
+                        MinWidth="145"
+                        Margin="15,0,0,0"
+                        VerticalAlignment="Center"
+                        Click="PrintReportButton_Click"/>
+
                 <StackPanel>
                     <TextBlock x:Name="AnalyticsTitleTextBlock"
                                Text="Аналітика"
@@ -243,25 +253,6 @@
                                        Margin="0,0,0,12"/>
 
                             <DataGrid x:Name="PopularDishesGrid"
-                                      Grid.Row="1"
-                                      Style="{StaticResource ReportGridStyle}"/>
-                        </Grid>
-                    </TabItem>
-
-                    <TabItem x:Name="AverageSalesTab" Header="Середні продажі">
-                        <Grid Margin="5,15,5,5">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Text="Середня кількість проданих порцій за місяць"
-                                       FontSize="17"
-                                       FontWeight="SemiBold"
-                                       Foreground="#173454"
-                                       Margin="0,0,0,12"/>
-
-                            <DataGrid x:Name="AverageSalesGrid"
                                       Grid.Row="1"
                                       Style="{StaticResource ReportGridStyle}"/>
                         </Grid>
