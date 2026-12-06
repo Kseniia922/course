@@ -308,14 +308,14 @@ public partial class IngredientWindow : Window
     }
 
 
-    private async void DeleteButton_Click(object sender,RoutedEventArgs e)
+    private async void ArchiveButton_Click(object sender, RoutedEventArgs e)
     {
         try
         {
             if (IngredientsGrid.SelectedItem is not Ingredient selectedIngredient)
             {
                 MessageBox.Show(
-                    "Оберіть інгредієнт для видалення.",
+                    "Оберіть інгредієнт для архівування.",
                     "Помилка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -324,9 +324,9 @@ public partial class IngredientWindow : Window
             }
 
             var result = MessageBox.Show(
-                $"Ви дійсно хочете видалити інгредієнт:\n\n" +
+                $"Ви дійсно хочете перемістити інгредієнт до архіву:\n\n" +
                 $"{selectedIngredient.IngredientName}?",
-                "Підтвердження видалення",
+                "Підтвердження архівування",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -335,11 +335,11 @@ public partial class IngredientWindow : Window
                 return;
             }
 
-            await _ingredientService.DeleteIngredientAsync(
+            await _ingredientService.ArchiveIngredientAsync(
                 selectedIngredient.IngredientId);
 
             MessageBox.Show(
-                "Інгредієнт успішно видалено.",
+                "Інгредієнт успішно переміщено до архіву.",
                 "Успіх",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -351,7 +351,7 @@ public partial class IngredientWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Не вдалося видалити інгредієнт:\n\n{ex.Message}",
+                $"Не вдалося архівувати інгредієнт:\n\n{ex.Message}",
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -420,5 +420,13 @@ public partial class IngredientWindow : Window
         var window = new AnalyticsWindow();
         window.Show();
         Close();
+    }
+
+    private async void OpenArchiveButton_Click(object sender, RoutedEventArgs e)
+    {
+        var archiveWindow = new ArchiveIngredientsWindow();
+        archiveWindow.ShowDialog();
+
+        await LoadIngredientsAsync();
     }
 }
