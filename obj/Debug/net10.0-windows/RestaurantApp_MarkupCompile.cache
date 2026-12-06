@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 D:\Coursework\RestaurantApp\App.xaml
-111766855472
+12-1890878254
 
-34-370654416
+351828422004
 209-543825591
-MainWindow.xaml;Views\AnalyticsWindow.xaml;Views\ArchiveDishesWindow.xaml;Views\ArchiveEmployeesWindow.xaml;Views\ArchiveIngredientsWindow.xaml;Views\DashboardWindow.xaml;Views\DishWindow.xaml;Views\IngredientWindow.xaml;Views\LoginWindow.xaml;Views\RecipeWindow.xaml;Views\SalesWindow.xaml;
+MainWindow.xaml;Views\AnalyticsWindow.xaml;Views\ArchiveDishesWindow.xaml;Views\ArchiveEmployeesWindow.xaml;Views\ArchiveIngredientsWindow.xaml;Views\ArchiveRecipesWindow.xaml;Views\DashboardWindow.xaml;Views\DishWindow.xaml;Views\IngredientWindow.xaml;Views\LoginWindow.xaml;Views\RecipeWindow.xaml;Views\SalesWindow.xaml;
 
 False
 

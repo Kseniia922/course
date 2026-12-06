@@ -403,7 +403,8 @@ public partial class RecipeWindow : Window
         }
     }
 
-    private async void DeleteButton_Click(
+    
+    private async void ArchiveButton_Click(
         object sender,
         RoutedEventArgs e)
     {
@@ -412,7 +413,7 @@ public partial class RecipeWindow : Window
             if (RecipesGrid.SelectedItem is not Recipe selectedRecipe)
             {
                 MessageBox.Show(
-                    "Оберіть рецепт для видалення.",
+                    "Оберіть рецепт для архівування.",
                     "Помилка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -421,23 +422,21 @@ public partial class RecipeWindow : Window
             }
 
             var result = MessageBox.Show(
-                $"Ви дійсно хочете видалити рецепт:\n\n" +
+                $"Ви дійсно хочете перемістити рецепт до архіву:\n\n" +
                 $"Страва: {selectedRecipe.DishName}\n" +
                 $"Інгредієнт: {selectedRecipe.IngredientName}?",
-                "Підтвердження видалення",
+                "Підтвердження архівування",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
             if (result != MessageBoxResult.Yes)
-            {
                 return;
-            }
 
-            await _recipeService.DeleteRecipeAsync(
+            await _recipeService.ArchiveRecipeAsync(
                 selectedRecipe.RecipeId);
 
             MessageBox.Show(
-                "Рецепт успішно видалено.",
+                "Рецепт успішно переміщено до архіву.",
                 "Успіх",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -449,7 +448,7 @@ public partial class RecipeWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Не вдалося видалити рецепт:\n\n{ex.Message}",
+                $"Не вдалося архівувати рецепт:\n\n{ex.Message}",
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -509,5 +508,13 @@ public partial class RecipeWindow : Window
         var window = new AnalyticsWindow();
         window.Show();
         Close();
+    }
+
+    private async void OpenArchiveButton_Click(object sender,RoutedEventArgs e)
+    {
+        var archiveWindow = new ArchiveRecipesWindow();
+        archiveWindow.ShowDialog();
+
+        await LoadRecipesAsync();
     }
 }

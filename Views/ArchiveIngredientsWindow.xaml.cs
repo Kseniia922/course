@@ -113,11 +113,11 @@ public partial class ArchiveIngredientsWindow : Window
 
             await LoadArchivedIngredientsAsync();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             MessageBox.Show(
-                $"Не вдалося видалити інгредієнт.\n\n" +
-                "Можливо, він використовується в рецептах.\n\n{ex.Message}",
+                "Не вдалося видалити інгредієнт.\n\n" +
+                "Можливо, він використовується в рецептах.",
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

@@ -24,6 +24,7 @@ public class RecipeService
                 ON r.dish_id = d.dish_id
             LEFT JOIN ingredient i
                 ON r.ingredient_id = i.ingredient_id
+            WHERE r.is_archived = 0
             ORDER BY d.dish_name, i.ingredient_name;
             """;
 
@@ -176,4 +177,112 @@ public class RecipeService
 
         await command.ExecuteNonQueryAsync();
     }
+
+
+    public async Task ArchiveRecipeAsync(int recipeId)
+    {
+        const string sql = """
+            UPDATE recipe
+            SET is_archived = 1
+            WHERE recipe_id = @recipeId;
+            """;
+
+        using var connection = Database.GetConnection();
+        await connection.OpenAsync();
+
+        using var command = new MySqlCommand(sql, connection);
+
+        command.Parameters.AddWithValue(
+            "@recipeId",
+            recipeId);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
+
+    public async Task<List<Recipe>> GetArchivedRecipesAsync()
+    {
+        var recipes = new List<Recipe>();
+
+        const string sql = """
+            SELECT
+                r.recipe_id,
+                r.dish_id,
+                d.dish_name,
+                r.ingredient_id,
+                i.ingredient_name,
+                r.amount_ingredient,
+                r.processing
+            FROM recipe r
+            LEFT JOIN dish d
+                ON r.dish_id = d.dish_id
+            LEFT JOIN ingredient i
+                ON r.ingredient_id = i.ingredient_id
+            WHERE r.is_archived = 1
+            ORDER BY d.dish_name, i.ingredient_name;
+            """;
+
+        using var connection = Database.GetConnection();
+        await connection.OpenAsync();
+
+        using var command = new MySqlCommand(sql, connection);
+        using var reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            var recipe = new Recipe
+            {
+                RecipeId = Convert.ToInt32(reader["recipe_id"]),
+
+                DishId = reader.IsDBNull(reader.GetOrdinal("dish_id"))
+                    ? null
+                    : Convert.ToInt32(reader["dish_id"]),
+
+                DishName = reader.IsDBNull(reader.GetOrdinal("dish_name"))
+                    ? ""
+                    : reader.GetString("dish_name"),
+
+                IngredientId = reader.IsDBNull(reader.GetOrdinal("ingredient_id"))
+                    ? null
+                    : Convert.ToInt32(reader["ingredient_id"]),
+
+                IngredientName = reader.IsDBNull(reader.GetOrdinal("ingredient_name"))
+                    ? ""
+                    : reader.GetString("ingredient_name"),
+
+                AmountIngredient = reader.GetString(
+                    reader.GetOrdinal("amount_ingredient")),
+
+                Processing = reader.GetString(
+                    reader.GetOrdinal("processing"))
+            };
+
+            recipes.Add(recipe);
+        }
+
+        return recipes;
+    }
+
+
+    public async Task RestoreRecipeAsync(int recipeId)
+    {
+        const string sql = """
+            UPDATE recipe
+            SET is_archived = 0
+            WHERE recipe_id = @recipeId
+            AND is_archived = 1;
+            """;
+
+        using var connection = Database.GetConnection();
+        await connection.OpenAsync();
+
+        using var command = new MySqlCommand(sql, connection);
+
+        command.Parameters.AddWithValue(
+            "@recipeId",
+            recipeId);
+
+        await command.ExecuteNonQueryAsync();
+    }
+
 }
