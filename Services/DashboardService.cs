@@ -9,14 +9,14 @@ public class DashboardService
     {
         const string sql = """
             SELECT COUNT(*)
-            FROM dish;
+            FROM dish
+            WHERE is_archived = 0;
             """;
 
         using var connection = Database.GetConnection();
         await connection.OpenAsync();
 
         using var command = new MySqlCommand(sql, connection);
-
         var result = await command.ExecuteScalarAsync();
 
         return Convert.ToInt32(result);
@@ -26,14 +26,14 @@ public class DashboardService
     {
         const string sql = """
             SELECT COUNT(*)
-            FROM ingredient;
+            FROM ingredient
+            WHERE is_archived = 0;
             """;
 
         using var connection = Database.GetConnection();
         await connection.OpenAsync();
 
         using var command = new MySqlCommand(sql, connection);
-
         var result = await command.ExecuteScalarAsync();
 
         return Convert.ToInt32(result);
@@ -43,14 +43,14 @@ public class DashboardService
     {
         const string sql = """
             SELECT COUNT(*)
-            FROM employee;
+            FROM employee
+            WHERE is_archived = 0;
             """;
 
         using var connection = Database.GetConnection();
         await connection.OpenAsync();
 
         using var command = new MySqlCommand(sql, connection);
-
         var result = await command.ExecuteScalarAsync();
 
         return Convert.ToInt32(result);
@@ -60,14 +60,14 @@ public class DashboardService
     {
         const string sql = """
             SELECT COUNT(*)
-            FROM expense;
+            FROM expense
+            WHERE is_archived = 0;
             """;
 
         using var connection = Database.GetConnection();
         await connection.OpenAsync();
 
         using var command = new MySqlCommand(sql, connection);
-
         var result = await command.ExecuteScalarAsync();
 
         return Convert.ToInt32(result);

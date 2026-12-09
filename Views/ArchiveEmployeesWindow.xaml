@@ -2,86 +2,72 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Архів працівників"
-        Height="800"
-        Width="1400"
-        MinHeight="700"
-        MinWidth="1150"
+        Height="600"
+        Width="900"
+        MinHeight="500"
+        MinWidth="750"
         WindowStartupLocation="CenterScreen"
         Background="#E5EBF3">
 
-    <Grid>
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="25,20,25,15">
-            <TextBlock Text="Архів працівників"
-                       FontSize="28"
-                       FontWeight="Bold"
-                       Foreground="#172D49"/>
+        <TextBlock Text="Архів працівників"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   Foreground="#172D49"
+                   Margin="0,0,0,20"/>
 
-            <TextBlock Text="Перегляд архівних записів працівників"
-                       FontSize="14"
-                       Foreground="#64748B"
-                       Margin="0,5,0,0"/>
-        </StackPanel>
+        <DataGrid x:Name="ArchivedEmployeesGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  Background="White"
+                  RowHeight="40"
+                  SelectionChanged="ArchivedEmployeesGrid_SelectionChanged">
 
-        <Border Grid.Row="1"
-                Margin="25,0,25,15"
-                Background="White"
-                CornerRadius="8"
-                Padding="15">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID"
+                                    Binding="{Binding EmployeeId}"
+                                    Width="55"/>
 
-            <DataGrid x:Name="ArchivedEmployeesGrid"
-                      AutoGenerateColumns="False"
-                      IsReadOnly="True"
-                      SelectionMode="Single"
-                      SelectionUnit="FullRow"
-                      CanUserAddRows="False"
-                      HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal"
-                      RowHeight="42"
-                      FontSize="14"
-                      SelectionChanged="ArchivedEmployeesGrid_SelectionChanged">
+                <DataGridTextColumn Header="ПІБ"
+                                    Binding="{Binding EmployeeFullname}"
+                                    Width="2*"/>
 
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="ID"
-                                        Binding="{Binding EmployeeId}"
-                                        Width="60"/>
+                <DataGridTextColumn Header="Телефон"
+                                    Binding="{Binding EmployeePhone}"
+                                    Width="*"/>
 
-                    <DataGridTextColumn Header="ПІБ"
-                                        Binding="{Binding EmployeeFullname}"
-                                        Width="2*"/>
+                <DataGridTextColumn Header="Дата народження"
+                                    Binding="{Binding Birth, StringFormat=dd.MM.yyyy}"
+                                    Width="*"/>
 
-                    <DataGridTextColumn Header="Телефон"
-                                        Binding="{Binding EmployeePhone}"
-                                        Width="*"/>
+                <DataGridTextColumn Header="Стать"
+                                    Binding="{Binding Sex}"
+                                    Width="75"/>
 
-                    <DataGridTextColumn Header="Дата народження"
-                                        Binding="{Binding Birth, StringFormat=dd.MM.yyyy}"
-                                        Width="*"/>
+                <DataGridTextColumn Header="Посада"
+                                    Binding="{Binding PositionName}"
+                                    Width="*"/>
 
-                    <DataGridTextColumn Header="Стать"
-                                        Binding="{Binding Sex}"
-                                        Width="*"/>
-
-                    <DataGridTextColumn Header="Посада"
-                                        Binding="{Binding PositionName}"
-                                        Width="*"/>
-
-                    <DataGridTextColumn Header="Напрямок"
-                                        Binding="{Binding Direction}"
-                                        Width="*"/>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
+                <DataGridTextColumn Header="Напрямок"
+                                    Binding="{Binding Direction}"
+                                    Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
 
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
-                    Margin="25,0,25,20">
+                    Margin="0,20,0,0">
 
             <Button x:Name="RestoreButton"
                     Content="Відновити"
@@ -90,20 +76,17 @@
                     Margin="0,0,10,0"
                     Background="#1769AA"
                     Foreground="White"
-                    FontSize="14"
-                    FontWeight="SemiBold"
+                    IsEnabled="False"
                     Click="RestoreButton_Click"/>
 
             <Button x:Name="DeleteForeverButton"
                     Content="Видалити назавжди"
-                    Width="180"
+                    Width="170"
                     Height="40"
                     Background="#385675"
                     Foreground="White"
-                    FontSize="14"
-                    FontWeight="SemiBold"
+                    IsEnabled="False"
                     Click="DeleteForeverButton_Click"/>
-
         </StackPanel>
     </Grid>
 </Window>

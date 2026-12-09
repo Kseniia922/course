@@ -46,16 +46,20 @@ public partial class ArchiveRecipesWindow : Window
         DeleteForeverButton.IsEnabled = isSelected;
     }
 
+    
     private async void RestoreButton_Click(
         object sender, RoutedEventArgs e)
     {
         if (ArchivedRecipesGrid.SelectedItem is not Recipe recipe)
             return;
 
+        if (recipe.DishId == null)
+            return;
+
         var result = MessageBox.Show(
-            $"Відновити рецепт:\n\n" +
-            $"Страва: {recipe.DishName}\n" +
-            $"Інгредієнт: {recipe.IngredientName}?",
+            $"Відновити весь рецепт страви:\n\n" +
+            $"Страва: {recipe.DishName}\n\n" +
+            "Усі інгредієнти цієї страви будуть відновлені.",
             "Підтвердження відновлення",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
@@ -66,10 +70,10 @@ public partial class ArchiveRecipesWindow : Window
         try
         {
             await _recipeService.RestoreRecipeAsync(
-                recipe.RecipeId);
+                recipe.DishId.Value);
 
             MessageBox.Show(
-                "Рецепт успішно відновлено.",
+                "Весь рецепт страви успішно відновлено.",
                 "Успіх",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -86,16 +90,21 @@ public partial class ArchiveRecipesWindow : Window
         }
     }
 
+
+    
     private async void DeleteForeverButton_Click(
         object sender, RoutedEventArgs e)
     {
         if (ArchivedRecipesGrid.SelectedItem is not Recipe recipe)
             return;
 
+        if (recipe.DishId == null)
+            return;
+
         var result = MessageBox.Show(
-            $"УВАГА! Ви дійсно хочете назавжди видалити рецепт:\n\n" +
-            $"Страва: {recipe.DishName}\n" +
-            $"Інгредієнт: {recipe.IngredientName}?\n\n" +
+            $"УВАГА! Ви дійсно хочете назавжди видалити весь рецепт страви:\n\n" +
+            $"Страва: {recipe.DishName}\n\n" +
+            "Усі записи інгредієнтів цього рецепта буде видалено.\n\n" +
             "Цю дію неможливо скасувати.",
             "Підтвердження остаточного видалення",
             MessageBoxButton.YesNo,
@@ -107,10 +116,10 @@ public partial class ArchiveRecipesWindow : Window
         try
         {
             await _recipeService.DeleteRecipeAsync(
-                recipe.RecipeId);
+                recipe.DishId.Value);
 
             MessageBox.Show(
-                "Рецепт назавжди видалено.",
+                "Весь рецепт страви назавжди видалено.",
                 "Успіх",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -120,12 +129,11 @@ public partial class ArchiveRecipesWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Не вдалося видалити інгредієнт.\n\n" +
-                "Можливо, він використовується в рецептах.\n\n" +
-                $"{ex.Message}",
+                $"Не вдалося видалити рецепт:\n\n{ex.Message}",
                 "Помилка",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
     }
+
 }

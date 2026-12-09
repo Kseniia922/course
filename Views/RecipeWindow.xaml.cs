@@ -421,10 +421,21 @@ public partial class RecipeWindow : Window
                 return;
             }
 
+            if (selectedRecipe.DishId == null)
+            {
+                MessageBox.Show(
+                    "Не вдалося визначити страву.",
+                    "Помилка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
             var result = MessageBox.Show(
-                $"Ви дійсно хочете перемістити рецепт до архіву:\n\n" +
-                $"Страва: {selectedRecipe.DishName}\n" +
-                $"Інгредієнт: {selectedRecipe.IngredientName}?",
+                $"Ви дійсно хочете перемістити весь рецепт страви до архіву?\n\n" +
+                $"Страва: {selectedRecipe.DishName}\n\n" +
+                "До архіву будуть переміщені всі інгредієнти цієї страви.",
                 "Підтвердження архівування",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
@@ -433,10 +444,10 @@ public partial class RecipeWindow : Window
                 return;
 
             await _recipeService.ArchiveRecipeAsync(
-                selectedRecipe.RecipeId);
+                selectedRecipe.DishId.Value);
 
             MessageBox.Show(
-                "Рецепт успішно переміщено до архіву.",
+                "Весь рецепт страви успішно переміщено до архіву.",
                 "Успіх",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);

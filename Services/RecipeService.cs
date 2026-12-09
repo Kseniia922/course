@@ -159,11 +159,12 @@ public class RecipeService
 
 
 
-    public async Task DeleteRecipeAsync(int recipeId)
+    public async Task DeleteRecipeAsync(int dishId)
     {
         const string sql = """
             DELETE FROM recipe
-            WHERE recipe_id = @recipeId AND is_archived = 1;
+            WHERE dish_id = @dishId
+            AND is_archived = 1;
             """;
 
         using var connection = Database.GetConnection();
@@ -171,20 +172,18 @@ public class RecipeService
 
         using var command = new MySqlCommand(sql, connection);
 
-        command.Parameters.AddWithValue(
-            "@recipeId",
-            recipeId);
+        command.Parameters.AddWithValue("@dishId", dishId);
 
         await command.ExecuteNonQueryAsync();
     }
 
 
-    public async Task ArchiveRecipeAsync(int recipeId)
+    public async Task ArchiveRecipeAsync(int dishId)
     {
         const string sql = """
             UPDATE recipe
             SET is_archived = 1
-            WHERE recipe_id = @recipeId;
+            WHERE dish_id = @dishId;
             """;
 
         using var connection = Database.GetConnection();
@@ -192,9 +191,7 @@ public class RecipeService
 
         using var command = new MySqlCommand(sql, connection);
 
-        command.Parameters.AddWithValue(
-            "@recipeId",
-            recipeId);
+        command.Parameters.AddWithValue("@dishId", dishId);
 
         await command.ExecuteNonQueryAsync();
     }
@@ -264,12 +261,12 @@ public class RecipeService
     }
 
 
-    public async Task RestoreRecipeAsync(int recipeId)
+    public async Task RestoreRecipeAsync(int dishId)
     {
         const string sql = """
             UPDATE recipe
             SET is_archived = 0
-            WHERE recipe_id = @recipeId
+            WHERE dish_id = @dishId
             AND is_archived = 1;
             """;
 
@@ -278,9 +275,7 @@ public class RecipeService
 
         using var command = new MySqlCommand(sql, connection);
 
-        command.Parameters.AddWithValue(
-            "@recipeId",
-            recipeId);
+        command.Parameters.AddWithValue("@dishId", dishId);
 
         await command.ExecuteNonQueryAsync();
     }
