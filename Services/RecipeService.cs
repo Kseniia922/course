@@ -6,6 +6,7 @@ namespace RestaurantApp.Services;
 
 public class RecipeService
 {
+    
     public async Task<List<Recipe>> GetRecipesAsync()
     {
         var recipes = new List<Recipe>();
@@ -18,7 +19,8 @@ public class RecipeService
                 r.ingredient_id,
                 i.ingredient_name,
                 r.amount_ingredient,
-                r.processing
+                r.processing,
+                COALESCE(i.is_archived, 0) AS is_ingredient_archived
             FROM recipe r
             LEFT JOIN dish d
                 ON r.dish_id = d.dish_id
@@ -32,34 +34,27 @@ public class RecipeService
         await connection.OpenAsync();
 
         using var command = new MySqlCommand(sql, connection);
-
         using var reader = await command.ExecuteReaderAsync();
 
         while (await reader.ReadAsync())
         {
             var recipe = new Recipe
             {
-                RecipeId = Convert.ToInt32(
-                    reader["recipe_id"]),
+                RecipeId = Convert.ToInt32(reader["recipe_id"]),
 
-                DishId = reader.IsDBNull(
-                    reader.GetOrdinal("dish_id"))
+                DishId = reader.IsDBNull(reader.GetOrdinal("dish_id"))
                     ? null
                     : Convert.ToInt32(reader["dish_id"]),
 
-                DishName = reader.IsDBNull(
-                    reader.GetOrdinal("dish_name"))
+                DishName = reader.IsDBNull(reader.GetOrdinal("dish_name"))
                     ? ""
                     : reader.GetString("dish_name"),
 
-                IngredientId = reader.IsDBNull(
-                    reader.GetOrdinal("ingredient_id"))
+                IngredientId = reader.IsDBNull(reader.GetOrdinal("ingredient_id"))
                     ? null
-                    : Convert.ToInt32(
-                        reader["ingredient_id"]),
+                    : Convert.ToInt32(reader["ingredient_id"]),
 
-                IngredientName = reader.IsDBNull(
-                    reader.GetOrdinal("ingredient_name"))
+                IngredientName = reader.IsDBNull(reader.GetOrdinal("ingredient_name"))
                     ? ""
                     : reader.GetString("ingredient_name"),
 
@@ -67,7 +62,10 @@ public class RecipeService
                     reader.GetOrdinal("amount_ingredient")),
 
                 Processing = reader.GetString(
-                    reader.GetOrdinal("processing"))
+                    reader.GetOrdinal("processing")),
+
+                IsIngredientArchived = Convert.ToBoolean(
+                    reader["is_ingredient_archived"])
             };
 
             recipes.Add(recipe);

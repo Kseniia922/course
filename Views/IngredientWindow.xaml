@@ -66,7 +66,7 @@
             <Setter Property="Background" Value="#1769AA"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
@@ -83,6 +83,7 @@
             <Setter Property="ColumnHeaderHeight" Value="42"/>
             <Setter Property="AlternatingRowBackground" Value="#F4F7FB"/>
             <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="FontSize" Value="16"/>
         </Style>
 
         <!-- Стиль заголовків таблиці -->
@@ -92,6 +93,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="BorderBrush" Value="#D2DDEA"/>
+            <Setter Property="FontSize" Value="15"/>
         </Style>
 
     </Window.Resources>
@@ -223,6 +225,12 @@
                     CornerRadius="9"
                     Padding="20"
                     Margin="0,0,0,14">
+
+                <Border.Resources>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="FontSize" Value="14"/>
+                    </Style>
+                </Border.Resources>
 
                 <Grid>
                     <Grid.ColumnDefinitions>

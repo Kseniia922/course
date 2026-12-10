@@ -15,4 +15,5 @@ public class Recipe
     public string AmountIngredient { get; set; } = "";
 
     public string Processing { get; set; } = "";
+    public bool IsIngredientArchived { get; set; }
 }

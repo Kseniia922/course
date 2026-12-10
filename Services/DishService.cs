@@ -6,6 +6,7 @@ namespace RestaurantApp.Services;
 
 public class DishService
 {
+    
     public async Task<List<Dish>> GetDishesAsync()
     {
         var dishes = new List<Dish>();
@@ -18,7 +19,16 @@ public class DishService
                 c.category_name,
                 d.weight,
                 d.price,
-                d.description
+                d.description,
+                EXISTS (
+                    SELECT 1
+                    FROM recipe r
+                    INNER JOIN ingredient i
+                        ON r.ingredient_id = i.ingredient_id
+                    WHERE r.dish_id = d.dish_id
+                    AND r.is_archived = 0
+                    AND i.is_archived = 1
+                ) AS has_archived_ingredients
             FROM dish d
             JOIN category c
                 ON d.category_id = c.category_id
@@ -30,7 +40,6 @@ public class DishService
         await connection.OpenAsync();
 
         using var command = new MySqlCommand(sql, connection);
-
         using var reader = await command.ExecuteReaderAsync();
 
         while (await reader.ReadAsync())
@@ -51,15 +60,16 @@ public class DishService
                 Weight = reader.GetString(
                     reader.GetOrdinal("weight")),
 
-                Price = reader.IsDBNull(
-                    reader.GetOrdinal("price"))
+                Price = reader.IsDBNull(reader.GetOrdinal("price"))
                     ? null
                     : reader.GetDecimal("price"),
 
-                Description = reader.IsDBNull(
-                    reader.GetOrdinal("description"))
+                Description = reader.IsDBNull(reader.GetOrdinal("description"))
                     ? null
-                    : reader.GetString("description")
+                    : reader.GetString("description"),
+
+                HasArchivedIngredients = Convert.ToBoolean(
+                    reader["has_archived_ingredients"])
             };
 
             dishes.Add(dish);

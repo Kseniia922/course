@@ -13,4 +13,5 @@ public class Expense
     public int Blanks { get; set; }
 
     public int PortionsSold { get; set; }
+    public int RemainingBlanks => Blanks - PortionsSold;
 }

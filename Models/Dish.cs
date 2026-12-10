@@ -9,4 +9,5 @@ public class Dish
     public string Weight { get; set; } = "";
     public decimal? Price { get; set; }
     public string? Description { get; set; }
+    public bool HasArchivedIngredients { get; set; }
 }
