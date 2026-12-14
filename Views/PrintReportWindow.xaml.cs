@@ -12,17 +12,24 @@ public partial class PrintReportWindow : Window
     public PrintReportWindow(
         string reportTitle,
         string reportPeriod,
-        DataTable reportData)
+        DataTable reportData,
+        decimal? totalRevenue = null)
     {
         InitializeComponent();
 
         ReportTitleTextBlock.Text = reportTitle;
         ReportPeriodTextBlock.Text = reportPeriod;
-
-        ReportDateTextBlock.Text =
-            $"Дата формування: {DateTime.Now:dd.MM.yyyy HH:mm}";
+        ReportDateTextBlock.Text = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
 
         ReportDataGrid.ItemsSource = reportData.DefaultView;
+
+        if (totalRevenue.HasValue)
+        {
+            RevenueTextBlock.Text =
+                $"Повна виручка: {totalRevenue.Value:N2} грн";
+
+            RevenueTextBlock.Visibility = Visibility.Visible;
+        }
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)

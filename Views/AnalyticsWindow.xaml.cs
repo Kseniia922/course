@@ -45,6 +45,20 @@ public partial class AnalyticsWindow : Window
             : Visibility.Collapsed;
     }
 
+    private decimal GetTotalRevenue(DataTable report)
+    {
+        decimal total = 0;
+
+        foreach (DataRow row in report.Rows)
+        {
+            if (row["Загальна сума"] != DBNull.Value)
+            {
+                total += Convert.ToDecimal(row["Загальна сума"]);
+            }
+        }
+
+        return total;
+    }
 
     private void PopularPeriodComboBox_SelectionChanged(
         object sender,
@@ -92,6 +106,7 @@ public partial class AnalyticsWindow : Window
                 selectedDate);
 
             DailySalesGrid.ItemsSource = report.DefaultView;
+            DailyRevenueTextBlock.Text = $"Повна виручка: {GetTotalRevenue(report):N2} грн";
 
             if (report.Rows.Count == 0)
             {
@@ -319,6 +334,7 @@ public partial class AnalyticsWindow : Window
                 month);
 
             MonthlySalesGrid.ItemsSource = report.DefaultView;
+            MonthlyRevenueTextBlock.Text = $"Повна виручка: {GetTotalRevenue(report):N2} грн";
 
             if (report.Rows.Count == 0)
             {
@@ -455,6 +471,7 @@ public partial class AnalyticsWindow : Window
     
     private async void PrintReportButton_Click(object sender, RoutedEventArgs e)
     {
+        decimal? totalRevenue = null;
         try
         {
             DataTable reportData;
@@ -518,6 +535,7 @@ public partial class AnalyticsWindow : Window
                 {
                     reportData = allSales;
                 }
+                totalRevenue = GetTotalRevenue(reportData);
             }
 
             else if (AnalyticsTabControl.SelectedItem == DailySalesTab)
@@ -529,6 +547,7 @@ public partial class AnalyticsWindow : Window
                 reportPeriod = $"Дата звіту: {selectedDate:dd.MM.yyyy}";
 
                 reportData = await _analyticsService.GetDailySalesAsync(selectedDate);
+                totalRevenue = GetTotalRevenue(reportData);
             }
             else
             {
@@ -555,7 +574,8 @@ public partial class AnalyticsWindow : Window
             var printWindow = new PrintReportWindow(
                 reportTitle,
                 reportPeriod,
-                reportData);
+                reportData,
+                totalRevenue);
 
             printWindow.ShowDialog();
         }

@@ -103,6 +103,15 @@
                                   HorizontalGridLinesBrush="#E1E8F1"
                                   AlternatingRowBackground="#F4F7FB"/>
 
+                        <TextBlock x:Name="RevenueTextBlock"
+                                   Text="Повна виручка: 0,00 грн"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="#1769AA"
+                                   HorizontalAlignment="Right"
+                                   Margin="0,15,0,0"
+                                   Visibility="Collapsed"/>
+
                         <TextBlock Text="RestaurantApp · Звіт сформовано автоматично"
                                    FontSize="10"
                                    Foreground="#71839A"
